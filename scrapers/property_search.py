@@ -611,8 +611,9 @@ async def _firecrawl_post(endpoint: str, body: dict) -> dict:
 
 
 def _result_rows(data: dict) -> list[dict]:
-    """The dict rows of a /search response's "data" list; anything else is dropped."""
-    rows = data.get("data")
+    """The dict rows of a v2 /search response (data.web); anything else is dropped."""
+    payload = data.get("data")
+    rows = payload.get("web") if isinstance(payload, dict) else payload
     return [r for r in rows if isinstance(r, dict)] if isinstance(rows, list) else []
 
 
@@ -631,8 +632,8 @@ async def scrape_listing_url(url: str, expect_locality: str = "") -> Optional[di
 
     body = {
         "url": url,
-        "formats": ["json"],
-        "jsonOptions": {
+        "formats": [{
+            "type": "json",
             "prompt": (
                 "Extract the property listing details from this real estate page. "
                 "Find the street address, number of bedrooms, bathrooms, square footage, "
@@ -642,7 +643,7 @@ async def scrape_listing_url(url: str, expect_locality: str = "") -> Optional[di
                 "For the hero image, find the largest/main property photo URL (not a logo or icon)."
             ),
             "schema": PROPERTY_SCHEMA,
-        },
+        }],
         "waitFor": 5000,
     }
 
@@ -695,8 +696,8 @@ async def search_for_property(address: str) -> Optional[dict]:
         "query": f"{address} property listing",
         "limit": 8,
         "scrapeOptions": {
-            "formats": ["json"],
-            "jsonOptions": {
+            "formats": [{
+                "type": "json",
                 "prompt": (
                     "Extract the property listing details from this page. "
                     "Find the street address, bedrooms, bathrooms, square footage, "
@@ -705,7 +706,7 @@ async def search_for_property(address: str) -> Optional[dict]:
                     "from its features and details sections."
                 ),
                 "schema": PROPERTY_SCHEMA,
-            },
+            }],
         },
     }
 
@@ -850,8 +851,8 @@ async def search_hero_image(address: str, accept=None) -> Optional[str]:
         "query": f"{address} property photo exterior",
         "limit": 5,
         "scrapeOptions": {
-            "formats": ["json"],
-            "jsonOptions": {
+            "formats": [{
+                "type": "json",
                 "prompt": "Find the main property/house photo URL from this page. Return the largest exterior photo of the property.",
                 "schema": {
                     "type": "object",
@@ -859,7 +860,7 @@ async def search_hero_image(address: str, accept=None) -> Optional[str]:
                         "hero_image_url": {"type": "string", "description": "URL of the main property photo"},
                     },
                 },
-            },
+            }],
         },
     }
 

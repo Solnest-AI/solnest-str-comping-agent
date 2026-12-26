@@ -108,7 +108,7 @@ AIRROI_BASE_URL: str = _get("AIRROI_BASE_URL", "https://api.airroi.com")
 
 # ── Firecrawl (universal web scraping for property search) ──
 FIRECRAWL_API_KEY, FIRECRAWL_KEY_SOURCE = _key("FIRECRAWL_API_KEY")
-FIRECRAWL_BASE_URL: str = _get("FIRECRAWL_BASE_URL", "https://api.firecrawl.dev/v1")
+FIRECRAWL_BASE_URL: str = _get("FIRECRAWL_BASE_URL", "https://api.firecrawl.dev/v2")
 
 # ── Anthropic (narrative generation) ──
 ANTHROPIC_API_KEY: str = _get("ANTHROPIC_API_KEY")
